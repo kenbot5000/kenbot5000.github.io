@@ -1,65 +1,185 @@
 <script setup>
-import MainNavbar from '@/components/navbar/MainNavbar.vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import MainNavbar from '@/components/navbar/MainNavbar.vue'
+import MainPortfolio from '@/pages/MainPortfolio.vue'
+import AboutMe from '@/pages/AboutMe.vue'
+import ContactMe from '@/pages/ContactMe.vue'
 
-import { ref, computed } from 'vue';
-import { useRoute } from 'vue-router';
+const route = useRoute()
+const router = useRouter()
+const transitionName = ref('screen-down')
+const activeSection = computed(() => slides.some(slide => `#${slide.id}` === route.hash) ? route.hash.slice(1) : 'portfolio')
+const slides = [
+  {
+    id: 'portfolio',
+    title: "Hi there, I'm Kenshin! Check out what I worked on.",
+    component: MainPortfolio,
+  },
+  { id: 'about', title: 'About Me', component: AboutMe },
+  { id: 'contact', title: 'Contact Me', component: ContactMe },
+]
+let lockedUntil = 0
+let lastWheel = 0
+let wheelDistance = 0
+let touchStart = null
 
-const route = ref(useRoute())
+function overlayOpen() {
+  return Boolean(document.querySelector('[data-screen-overlay]'))
+}
 
-const pageHeaderMessage = computed(() => {
-  switch (route.value.name) {
-    case "about":
-      return "About Me"
-    case "contact":
-      return "Contact Me"
-    default:
-      return "Hi there, I'm Kenshin! Check out what I worked on.";
+// Let long slides and nested controls consume scrolling before changing screens.
+function canScroll(target, delta) {
+  for (let element = target; element instanceof HTMLElement; element = element.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(element).overflowY)) {
+      if (delta > 0 && element.scrollTop + element.clientHeight < element.scrollHeight - 2) return true
+      if (delta < 0 && element.scrollTop > 2) return true
+    }
+    if (element.id === 'main-content') break
   }
+  return false
+}
+
+function switchScreen(step) {
+  if (performance.now() < lockedUntil || overlayOpen()) return
+  const index = slides.findIndex(slide => slide.id === activeSection.value)
+  const next = slides[index + step]
+  if (!next) return
+  lockedUntil = performance.now() + 750
+  router.push({ name: 'portfolio', hash: `#${next.id}` })
+}
+
+function onWheel(event) {
+  if (event.ctrlKey || overlayOpen() || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+  const now = performance.now()
+  const idle = now - lastWheel > 180
+  lastWheel = now
+  if (now < lockedUntil || (!idle && wheelDistance === null)) {
+    event.preventDefault()
+    return
+  }
+  if (canScroll(event.target, event.deltaY)) {
+    wheelDistance = 0
+    return
+  }
+  event.preventDefault()
+  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1)
+  if (idle || Math.sign(delta) !== Math.sign(wheelDistance)) wheelDistance = 0
+  wheelDistance += delta
+  if (Math.abs(wheelDistance) >= 40) {
+    switchScreen(Math.sign(wheelDistance))
+    wheelDistance = null // Ignore momentum until the next distinct gesture.
+  }
+}
+
+function onKeydown(event) {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || overlayOpen()) return
+  if (event.target.closest('input, textarea, select, button, a, [contenteditable="true"]')) return
+  const step = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': event.shiftKey ? -1 : 1 }[event.key]
+  if (!step) return
+  const section = document.getElementById(activeSection.value)
+  if (canScroll(section, step)) return
+  event.preventDefault()
+  switchScreen(step)
+}
+
+function onTouchStart(event) {
+  touchStart = event.touches.length === 1
+    ? { x: event.touches[0].clientX, y: event.touches[0].clientY, target: event.target, scrollable: false }
+    : null
+}
+function onTouchMove(event) {
+  if (!touchStart || overlayOpen() || event.touches.length !== 1) return
+  const delta = touchStart.y - event.touches[0].clientY
+  if (canScroll(touchStart.target, delta)) touchStart.scrollable = true
+  else event.preventDefault()
+}
+function onTouchEnd(event) {
+  if (!touchStart) return
+  const delta = touchStart.y - event.changedTouches[0].clientY
+  const horizontal = Math.abs(touchStart.x - event.changedTouches[0].clientX)
+  if (!touchStart.scrollable && Math.abs(delta) > 60 && Math.abs(delta) > horizontal) switchScreen(Math.sign(delta))
+  touchStart = null
+}
+
+watch(activeSection, async (current, previous) => {
+  transitionName.value = slides.findIndex(slide => slide.id === current) > slides.findIndex(slide => slide.id === previous)
+    ? 'screen-down'
+    : 'screen-up'
+  lockedUntil = performance.now() + 750
+  const focusWasInSlide = document.getElementById(previous)?.contains(document.activeElement)
+  await nextTick()
+  document.getElementById(current).scrollTop = 0
+  if (focusWasInSlide) document.getElementById('main-content').focus({ preventScroll: true })
+})
+
+onMounted(() => {
+  window.addEventListener('wheel', onWheel, { passive: false })
+  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('touchstart', onTouchStart, { passive: true })
+  window.addEventListener('touchmove', onTouchMove, { passive: false })
+  window.addEventListener('touchend', onTouchEnd)
+})
+onUnmounted(() => {
+  window.removeEventListener('wheel', onWheel)
+  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('touchstart', onTouchStart)
+  window.removeEventListener('touchmove', onTouchMove)
+  window.removeEventListener('touchend', onTouchEnd)
 })
 </script>
 
 <template>
+  <a
+    class="skip-link"
+    href="#main-content"
+  >Skip to content</a>
   <div
-    class="
-    main
-    flex
-    flex-col
-    sm:flex-row
-  bg-[#12130F]
-    inset-0
-    w-screen
-    bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)]
-    bg-[size:24px_24px]"
+    class="portfolio-shell"
   >
-    <MainNavbar class="w-full md:w-2/6 xl:w-1/6" />
-    <div class="w-full min-h-screen flex items-center">
-      <div class="w-full flex flex-col">
-        <div
-          class="px-5 text-xl md:text-4xl text-white font-jura flex mb-7 text-center"
+    <MainNavbar :active-section="activeSection" />
+    <main
+      id="main-content"
+      tabindex="-1"
+    >
+      <Transition
+        v-for="(slide, index) in slides"
+        :key="slide.id"
+        :name="transitionName"
+      >
+        <section
+          v-show="activeSection === slide.id"
+          :id="slide.id"
+          :inert="activeSection !== slide.id"
+          class="slide"
+          :aria-labelledby="`${slide.id}-heading`"
         >
-          <div class="mx-auto font-spacemono">
-            {{ pageHeaderMessage }}
+          <div class="slide-content">
+            <component
+              :is="index === 0 ? 'h1' : 'h2'"
+              :id="`${slide.id}-heading`"
+              class="slide-heading font-spacemono"
+            >
+              {{ slide.title }}
+            </component>
+            <component :is="slide.component" />
           </div>
-        </div>
-        <Transition
-          name="slowfade"
-          mode="out-in"
-        >
-          <RouterView class="max-h-screen" />
-        </Transition>
-      </div>
-    </div>
+          <RouterLink
+            v-if="index < slides.length - 1"
+            :to="{ name: 'portfolio', hash: `#${slides[index + 1].id}` }"
+            class="next-slide font-jura"
+          >
+            {{ slides[index + 1].title }} <span aria-hidden="true">↓</span>
+          </RouterLink>
+          <RouterLink
+            v-else
+            :to="{ name: 'portfolio', hash: '#portfolio' }"
+            class="next-slide font-jura"
+          >
+            Back to top <span aria-hidden="true">↑</span>
+          </RouterLink>
+        </section>
+      </Transition>
+    </main>
   </div>
 </template>
-
-<style scoped>
-.slowfade-enter-active,
-.slowfade-leave-active {
-  transition: opacity 0.5s ease;
-}
-
-.slowfade-enter-from,
-.slowfade-leave-to {
-  opacity: 0;
-}
-</style>
