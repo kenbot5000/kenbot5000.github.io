@@ -1,12 +1,12 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import MainPortfolio from '@/pages/MainPortfolio.vue'
+import Home from '@/pages/Home.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', name: 'portfolio', component: MainPortfolio },
-    { path: '/about', name: 'about', redirect: { name: 'portfolio', hash: '#about' } },
-    { path: '/contact', name: 'contact', redirect: { name: 'portfolio', hash: '#contact' } },
+    { path: '/', name: 'home', component: Home },
+    { path: '/about', name: 'about', redirect: { name: 'home', hash: '#about' } },
+    { path: '/contact', name: 'contact', redirect: { name: 'home', hash: '#contact' } },
   ],
   scrollBehavior() {
     return false

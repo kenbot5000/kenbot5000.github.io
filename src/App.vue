@@ -5,15 +5,31 @@ import MainNavbar from '@/components/navbar/MainNavbar.vue'
 import MainPortfolio from '@/pages/MainPortfolio.vue'
 import AboutMe from '@/pages/AboutMe.vue'
 import ContactMe from '@/pages/ContactMe.vue'
+import Home from '@/pages/Home.vue'
 
 const route = useRoute()
 const router = useRouter()
 const transitionName = ref('screen-down')
-const activeSection = computed(() => slides.some(slide => `#${slide.id}` === route.hash) ? route.hash.slice(1) : 'portfolio')
+const activeSection = computed(() => {
+  if (route.hash && slides.some(slide => `#${slide.id}` === route.hash)) {
+    return route.hash.slice(1)
+  }
+
+  if (route.name === 'home' || route.path === '/') {
+    return 'home'
+  }
+
+  return 'portfolio'
+})
 const slides = [
   {
+    id: 'home',
+    title: "",
+    component: Home,
+  },
+  {
     id: 'portfolio',
-    title: "Hi there, I'm Kenshin! Check out what I worked on.",
+    title: "Portfolio",
     component: MainPortfolio,
   },
   { id: 'about', title: 'About Me', component: AboutMe },
@@ -46,7 +62,11 @@ function switchScreen(step) {
   const next = slides[index + step]
   if (!next) return
   lockedUntil = performance.now() + 750
-  router.push({ name: 'portfolio', hash: `#${next.id}` })
+  let tagString = `#${next.id}`;
+  if (next.id === 'home') {
+    tagString = ''
+  }
+  router.push({ name: 'home', hash: tagString })
 }
 
 function onWheel(event) {
@@ -131,34 +151,39 @@ onUnmounted(() => {
 
 <template>
   <a
-    class="skip-link"
+    class="fixed top-3 left-3 z-100 -translate-y-[200%] bg-[#21221d] p-3 focus:translate-y-0"
     href="#main-content"
   >Skip to content</a>
   <div
-    class="portfolio-shell"
+    class="bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-size-[24px_24px]"
   >
     <MainNavbar :active-section="activeSection" />
     <main
       id="main-content"
+      class="relative mt-26 h-[calc(100dvh-104px)] min-w-0 overflow-hidden transition-[margin-left] duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] md:mt-0 md:h-dvh"
+      :class="activeSection === 'home' ? 'md:ml-[60%]' : 'md:ml-[210px]'"
       tabindex="-1"
     >
       <Transition
         v-for="(slide, index) in slides"
         :key="slide.id"
-        :name="transitionName"
+        enter-active-class="transition-transform duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] pointer-events-none"
+        leave-active-class="transition-transform duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] pointer-events-none"
+        :enter-from-class="transitionName === 'screen-down' ? 'translate-y-full' : '-translate-y-full'"
+        :leave-to-class="transitionName === 'screen-down' ? '-translate-y-full' : 'translate-y-full'"
       >
         <section
           v-show="activeSection === slide.id"
           :id="slide.id"
           :inert="activeSection !== slide.id"
-          class="slide"
+          class="absolute inset-0 flex h-full w-full flex-col justify-start overflow-y-auto overscroll-y-contain border-b border-[#80808024] px-4 pt-8 pb-5 md:px-6 md:pt-12 md:pb-6"
           :aria-labelledby="`${slide.id}-heading`"
         >
-          <div class="slide-content">
+          <div class="m-auto w-full max-w-[1440px] shrink-0">
             <component
               :is="index === 0 ? 'h1' : 'h2'"
               :id="`${slide.id}-heading`"
-              class="slide-heading font-spacemono"
+              class="mx-auto mb-8 max-w-[1000px] text-center font-spacemono text-[clamp(1.5rem,2.5vw,2.5rem)] leading-[1.4]"
             >
               {{ slide.title }}
             </component>
@@ -166,15 +191,15 @@ onUnmounted(() => {
           </div>
           <RouterLink
             v-if="index < slides.length - 1"
-            :to="{ name: 'portfolio', hash: `#${slides[index + 1].id}` }"
-            class="next-slide font-jura"
+            :to="{ name: 'home', hash: `#${slides[index + 1].id}` }"
+            class="flex justify-center gap-3 self-center px-3 pt-6 font-jura text-[#b8baaf] hover:text-white"
           >
             {{ slides[index + 1].title }} <span aria-hidden="true">↓</span>
           </RouterLink>
           <RouterLink
             v-else
-            :to="{ name: 'portfolio', hash: '#portfolio' }"
-            class="next-slide font-jura"
+            :to="{ name: 'home', hash: '#portfolio' }"
+            class="flex justify-center gap-3 self-center px-3 pt-6 font-jura text-[#b8baaf] hover:text-white"
           >
             Back to top <span aria-hidden="true">↑</span>
           </RouterLink>

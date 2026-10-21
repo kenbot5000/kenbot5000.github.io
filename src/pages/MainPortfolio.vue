@@ -83,7 +83,12 @@ let openDisplay = (id) => {
 
       <Teleport to="body">
         <!-- Background -->
-        <Transition name="fade">
+        <Transition
+          enter-active-class="transition-opacity duration-300 ease-[ease]"
+          leave-active-class="transition-opacity duration-300 ease-[ease]"
+          enter-from-class="opacity-0"
+          leave-to-class="opacity-0"
+        >
           <div
             v-if="displayOpen"
             data-screen-overlay
@@ -92,7 +97,12 @@ let openDisplay = (id) => {
           />
         </Transition>
         <!-- Dialog -->
-        <Transition name="fade">
+        <Transition
+          enter-active-class="transition-opacity duration-300 ease-[ease]"
+          leave-active-class="transition-opacity duration-300 ease-[ease]"
+          enter-from-class="opacity-0"
+          leave-to-class="opacity-0"
+        >
           <div
             v-if="displayOpen"
             data-screen-overlay
@@ -168,17 +178,3 @@ let openDisplay = (id) => {
     </div>
   </div>
 </template>
-
-<script></script>
-
-<style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-</style>
