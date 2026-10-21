@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import MainNavbar from '@/components/navbar/MainNavbar.vue'
+import ThreeBackground from '@/components/ThreeBackground.vue'
 import MainPortfolio from '@/pages/MainPortfolio.vue'
 import AboutMe from '@/pages/AboutMe.vue'
 import ContactMe from '@/pages/ContactMe.vue'
@@ -155,8 +156,9 @@ onUnmounted(() => {
     href="#main-content"
   >Skip to content</a>
   <div
-    class="bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-size-[24px_24px]"
+    class="relative isolate"
   >
+    <ThreeBackground :active-section="activeSection" />
     <MainNavbar :active-section="activeSection" />
     <main
       id="main-content"
