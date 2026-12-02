@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 import DisplayCard from '@/components/DisplayCard.vue'
 import GithubIcon from '@/components/icons/GithubIcon.vue'
@@ -10,6 +10,16 @@ defineProps({
 
 const displayOpen = ref(false)
 const currentDisplay = ref(null)
+
+function closeOnEscape(event) {
+  if (event.key === 'Escape') displayOpen.value = false
+}
+
+watch(displayOpen, (isOpen, _, onCleanup) => {
+  if (!isOpen) return
+  window.addEventListener('keydown', closeOnEscape)
+  onCleanup(() => window.removeEventListener('keydown', closeOnEscape))
+})
 
 function openDisplay(project) {
   displayOpen.value = true
@@ -36,8 +46,8 @@ function openDisplay(project) {
       <Teleport to="body">
         <!-- Background -->
         <Transition
-          enter-active-class="transition-opacity duration-300 ease-[ease]"
-          leave-active-class="transition-opacity duration-300 ease-[ease]"
+          enter-active-class="transition-opacity duration-200 ease-out motion-reduce:transition-none"
+          leave-active-class="transition-opacity duration-200 ease-in motion-reduce:transition-none"
           enter-from-class="opacity-0"
           leave-to-class="opacity-0"
         >
@@ -50,16 +60,15 @@ function openDisplay(project) {
         </Transition>
         <!-- Dialog -->
         <Transition
-          enter-active-class="transition-opacity duration-300 ease-[ease]"
-          leave-active-class="transition-opacity duration-300 ease-[ease]"
-          enter-from-class="opacity-0"
-          leave-to-class="opacity-0"
+          enter-active-class="transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none"
+          leave-active-class="transition-[opacity,transform] duration-200 ease-in motion-reduce:transition-none"
+          enter-from-class="opacity-0 motion-safe:transform-[translateY(0.75rem)]"
+          leave-to-class="opacity-0 motion-safe:transform-[translateY(0.75rem)]"
         >
           <div
             v-if="displayOpen"
             data-screen-overlay
             class="fixed z-50 top-1/2 left-1/2 -translate-1/2 bg-stone-800 w-full md:w-1/2 rounded-md p-4 text-white font-jura max-h-[90vh] overflow-y-auto"
-            :class="displayOpen ? 'opacity-100' : 'opacity-0'"
           >
             <div class="w-full flex justify-end mb-2">
               <a
