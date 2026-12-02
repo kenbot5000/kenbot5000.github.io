@@ -68,7 +68,7 @@ function openDisplay(project) {
           <div
             v-if="displayOpen"
             data-screen-overlay
-            class="fixed z-50 top-1/2 left-1/2 -translate-1/2 bg-stone-800 w-full md:w-1/2 rounded-md p-4 text-white font-jura max-h-[90vh] overflow-y-auto"
+            class="fixed inset-0 z-50 h-dvh w-full overflow-y-auto overscroll-y-contain bg-stone-800 p-4 font-jura text-white md:inset-auto md:top-1/2 md:left-1/2 md:h-auto md:max-h-[90dvh] md:w-[85vw] md:-translate-1/2 md:rounded-md xl:w-1/2"
           >
             <div class="w-full flex justify-end mb-2">
               <a
