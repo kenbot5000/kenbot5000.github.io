@@ -15,7 +15,7 @@ const links = [
 <template>
   <nav
     aria-label="Portfolio links"
-    class="flex shrink-0 items-center justify-start text-white md:fixed md:top-1/2 md:-translate-y-1/2 md:left-0 md:w-[var(--portfolio-rail-width)] md:flex-col md:after:mt-2 md:after:h-[min(35dvh,7rem)] md:after:w-px md:after:bg-white/40"
+    class="flex shrink-0 items-center justify-center text-white md:fixed md:top-1/2 md:-translate-y-1/2 md:left-0 md:w-[var(--portfolio-rail-width)] md:flex-col md:after:mt-2 md:after:h-[min(35dvh,7rem)] md:after:w-px md:after:bg-white/40"
   >
     <a
       v-for="link in links"
