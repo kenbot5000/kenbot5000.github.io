@@ -15,7 +15,7 @@ const links = [
 <template>
   <nav
     aria-label="Portfolio links"
-    class="flex shrink-0 items-center justify-center text-white md:fixed md:top-1/2 md:-translate-y-1/2 md:left-0 md:w-[var(--portfolio-rail-width)] md:flex-col md:after:mt-2 md:after:h-[min(35dvh,7rem)] md:after:w-px md:after:bg-white/40"
+    class="flex shrink-0 items-center justify-center text-white sidebar:fixed sidebar:top-1/2 sidebar:-translate-y-1/2 sidebar:left-0 sidebar:w-[var(--portfolio-rail-width)] sidebar:flex-col sidebar:after:mt-2 sidebar:after:h-[min(35dvh,7rem)] sidebar:after:w-px sidebar:after:bg-white/40"
   >
     <a
       v-for="link in links"
@@ -25,7 +25,7 @@ const links = [
       :title="link.label"
       target="_blank"
       rel="noopener noreferrer"
-      class="grid size-9 place-items-center rounded-sm opacity-80 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+      class="grid size-9 place-items-center md:size-11 sidebar:size-9 rounded-sm opacity-80 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
     >
       <component
         :is="link.icon"

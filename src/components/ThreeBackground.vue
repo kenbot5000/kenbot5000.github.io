@@ -59,6 +59,7 @@ let content
 let grid
 let resizeObserver
 let motionPreference
+let stackedTablet
 let frameId = null
 let previousTime = null
 let elapsed = 0
@@ -127,6 +128,7 @@ function startLoop() {
 function setCamera(immediate = false) {
   if (!camera) return
   const preset = cameraPresets[props.activeSection] ?? cameraPresets.home
+  updateCameraProjection()
   const target = new Vector3(...preset.target)
   const offset = new Vector3(...preset.position).sub(target)
   const angle = Math.atan2(offset.z, offset.x)
@@ -161,6 +163,13 @@ function setCamera(immediate = false) {
   }
 }
 
+function updateCameraProjection() {
+  camera.fov = props.activeSection === 'home' && stackedTablet.matches
+    ? 58
+    : sceneSettings.fieldOfView
+  camera.updateProjectionMatrix()
+}
+
 function resize() {
   if (!renderer) return
   const { width, height } = container.value.getBoundingClientRect()
@@ -168,7 +177,7 @@ function resize() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.setSize(width, height)
   camera.aspect = width / height
-  camera.updateProjectionMatrix()
+  updateCameraProjection()
   render()
 }
 
@@ -249,6 +258,9 @@ onMounted(() => {
     )
 
     motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    stackedTablet = window.matchMedia(
+      '(min-width: 48rem) and (orientation: portrait), (48rem <= width < 64rem)',
+    )
     setCamera(true)
     resizeObserver = new ResizeObserver(resize)
     resizeObserver.observe(container.value)
@@ -270,7 +282,7 @@ onBeforeUnmount(disposeScene)
   <div
     ref="container"
     aria-hidden="true"
-    :class="activeSection === 'home' ? 'md:left-[60%]' : 'md:left-[calc(210px+var(--portfolio-rail-width))]'"
-    class="pointer-events-none fixed top-[var(--mobile-header-height,6.5rem)] right-0 bottom-0 left-0 z-0 overflow-hidden bg-[#12130f] transition-[left] duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] md:top-0"
+    :class="activeSection === 'home' ? 'sidebar:left-[60%]' : 'sidebar:left-[calc(210px+var(--portfolio-rail-width))]'"
+    class="pointer-events-none fixed top-[var(--mobile-header-height,6.5rem)] right-0 bottom-0 left-0 z-0 overflow-hidden bg-[#12130f] transition-[left] duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] sidebar:top-0"
   />
 </template>

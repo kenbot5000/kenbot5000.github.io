@@ -13,15 +13,15 @@ const navItems = [
 ]
 
 const fontSize = computed(() => {
-  if (props.activeSection === 'home') return 'text-xl md:text-5xl'
+  if (props.activeSection === 'home') return 'text-xl md:text-3xl sidebar:text-5xl'
   return 'text-[21px] md:text-[26px]'
 })
 </script>
 
 <template>
   <header
-    :class="activeSection === 'home' ? 'navbar--home md:w-[calc(60%-var(--portfolio-rail-width))]' : 'md:w-[210px]'"
-    class="transition-[width] duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none fixed inset-x-0 top-0 z-20 flex h-[var(--mobile-header-height,6.5rem)] w-full flex-col justify-center border-b border-[#80808024] bg-[#12130f] px-4 py-2 md:inset-y-0 md:right-auto md:left-[var(--portfolio-rail-width)] md:h-auto md:border-r-2 md:border-b-0 md:border-r-[#80808012] md:p-6"
+    :class="activeSection === 'home' ? 'navbar--home sidebar:w-[calc(60%-var(--portfolio-rail-width))]' : 'sidebar:w-[210px]'"
+    class="transition-[width] duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none fixed inset-x-0 top-0 z-20 flex h-[var(--mobile-header-height,6.5rem)] w-full flex-col justify-center border-b border-[#80808024] bg-[#12130f] px-4 py-2 sidebar:inset-y-0 sidebar:right-auto sidebar:left-[var(--portfolio-rail-width)] sidebar:h-auto sidebar:border-r-2 sidebar:border-b-0 sidebar:border-r-[#80808012] sidebar:p-6"
   >
     <span
       class="navbar-brand text-left font-quantico"
@@ -46,7 +46,7 @@ const fontSize = computed(() => {
           >
             <h1
               id="home-heading"
-              class="home-heading mb-2 text-left font-spacemono md:mb-7"
+              class="home-heading mb-2 text-left font-spacemono sidebar:mb-7"
             >
               Rionn Kenshin Pineda | Full Stack Engineer
             </h1>
@@ -153,7 +153,7 @@ const fontSize = computed(() => {
   }
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 64rem) and (orientation: landscape) {
   .navbar-brand {
     margin-bottom: 1.75rem;
   }

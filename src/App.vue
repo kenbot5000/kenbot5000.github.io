@@ -167,8 +167,8 @@ onUnmounted(() => {
     <MainNavbar :active-section="activeSection" />
     <main
       id="main-content"
-      class="relative mt-[var(--mobile-header-height)] h-[calc(100dvh-var(--mobile-header-height))] min-w-0 overflow-hidden transition-[margin-left] duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] md:mt-0 md:h-dvh"
-      :class="activeSection === 'home' ? 'md:ml-[60%]' : 'md:ml-[calc(210px+var(--portfolio-rail-width))]'"
+      class="relative mt-[var(--mobile-header-height)] h-[calc(100dvh-var(--mobile-header-height))] min-w-0 overflow-hidden transition-[margin-left] duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] sidebar:mt-0 sidebar:h-dvh"
+      :class="activeSection === 'home' ? 'sidebar:ml-[60%]' : 'sidebar:ml-[calc(210px+var(--portfolio-rail-width))]'"
       tabindex="-1"
     >
       <Transition
@@ -232,6 +232,16 @@ onUnmounted(() => {
 .site-shell--home {
   --mobile-header-height: 12.75rem;
   transition-delay: 650ms;
+}
+
+@media (min-width: 48rem) {
+  .site-shell {
+    --mobile-header-height: 11.5rem;
+  }
+
+  .site-shell--home {
+    --mobile-header-height: 15rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

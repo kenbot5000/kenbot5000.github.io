@@ -1,6 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Jura:wght@300..700&family=Quantico:ital,wght@0,400;0,700;1,400;1,700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 @import 'tailwindcss';
 
+@custom-variant sidebar (@media (min-width: 64rem) and (orientation: landscape));
+
 @theme {
   --font-jura: 'Jura', sans-serif;
   --font-quantico: 'Quantico', sans-serif;
