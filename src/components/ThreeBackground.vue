@@ -1,7 +1,9 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
+  AmbientLight,
   Color,
+  DirectionalLight,
   Fog,
   GridHelper,
   Group,
@@ -10,6 +12,8 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import appleModelUrl from '../assets/AppleColored.glb?url'
 
 const props = defineProps({ activeSection: { type: String, default: 'home' } })
 const container = ref(null)
@@ -33,16 +37,19 @@ const gridSettings = {
 const animationSettings = {
   driftAmplitude: 0.15,
   driftSpeed: 0.3, // Radians per second; set to 0 to stop drifting.
+  orbitSpeed: 0.025, // Clockwise radians per second, viewed from above (+Y, -Z up).
   cameraTransitionMs: 650,
 }
 
-// Edit these to frame your future model differently on each slide.
+// Edit these to frame the model differently on each slide.
 // position = camera location; target = point the camera looks at (both [x, y, z]).
+// Each position sets the arrival angle, orbit radius, and height; orbiting resumes on arrival.
+// Zoom values above 1 tighten the framing.
 const cameraPresets = {
-  home: { position: [10, 8, 18], target: [0, -2, 0] },
-  portfolio: { position: [6, 10, 20], target: [0, -2, -2] },
-  about: { position: [-7, 8, 19], target: [0, -1, 0] },
-  contact: { position: [3, 6, 17], target: [0, -2, -3] },
+  home: { position: [10, 8, 18], target: [0, -2, 0], zoom: 1.65 },
+  portfolio: { position: [6, 10, 20], target: [0, -2, -2], zoom: 1.2 },
+  about: { position: [-7, 8, 19], target: [0, -1, 0], zoom: 1.95 },
+  contact: { position: [3, 6, 17], target: [0, -2, -3], zoom: 1.4 },
 }
 
 let renderer
@@ -56,8 +63,21 @@ let frameId = null
 let previousTime = null
 let elapsed = 0
 let cameraTransition = null
+// Keep the angle unwrapped so crossing 0/2π never reverses the orbit.
+const orbit = { angle: 0, radius: 1, height: 0 }
+const fullTurn = Math.PI * 2
 const lookAt = new Vector3()
 const drifting = animationSettings.driftAmplitude !== 0 && animationSettings.driftSpeed !== 0
+const orbiting = animationSettings.orbitSpeed > 0
+
+function applyOrbit() {
+  camera.position.set(
+    lookAt.x + Math.cos(orbit.angle) * orbit.radius,
+    lookAt.y + orbit.height,
+    lookAt.z + Math.sin(orbit.angle) * orbit.radius,
+  )
+  camera.lookAt(lookAt)
+}
 
 function stopLoop() {
   if (frameId !== null) cancelAnimationFrame(frameId)
@@ -75,47 +95,66 @@ function animate(time) {
   previousTime = time
   elapsed += delta
 
-  // Animate only the placeholder grid; future models keep their configured transform.
+  // Animate the grid independently of the model.
   grid.position.y = Math.sin(elapsed * animationSettings.driftSpeed) * animationSettings.driftAmplitude
 
   if (cameraTransition) {
     cameraTransition.elapsed += delta * 1000
     const progress = Math.min(cameraTransition.elapsed / animationSettings.cameraTransitionMs, 1)
     const eased = progress * progress * (3 - 2 * progress)
-    camera.position.lerpVectors(cameraTransition.fromPosition, cameraTransition.toPosition, eased)
+    orbit.angle = cameraTransition.fromAngle + (cameraTransition.toAngle - cameraTransition.fromAngle) * eased
+    orbit.radius = cameraTransition.fromRadius + (cameraTransition.toRadius - cameraTransition.fromRadius) * eased
+    orbit.height = cameraTransition.fromHeight + (cameraTransition.toHeight - cameraTransition.fromHeight) * eased
+    camera.zoom = cameraTransition.fromZoom + (cameraTransition.toZoom - cameraTransition.fromZoom) * eased
+    camera.updateProjectionMatrix()
     lookAt.lerpVectors(cameraTransition.fromTarget, cameraTransition.toTarget, eased)
-    camera.lookAt(lookAt)
     if (progress === 1) cameraTransition = null
+  } else {
+    orbit.angle += Math.max(0, animationSettings.orbitSpeed) * delta
   }
+  applyOrbit()
 
   render()
-  if (drifting || cameraTransition) startLoop()
+  if (drifting || orbiting || cameraTransition) startLoop()
   else previousTime = null
 }
 
 function startLoop() {
   if (!renderer || document.hidden || motionPreference.matches || frameId !== null) return
-  if (drifting || cameraTransition) frameId = requestAnimationFrame(animate)
+  if (drifting || orbiting || cameraTransition) frameId = requestAnimationFrame(animate)
 }
 
 function setCamera(immediate = false) {
   if (!camera) return
   const preset = cameraPresets[props.activeSection] ?? cameraPresets.home
-  const position = new Vector3(...preset.position)
   const target = new Vector3(...preset.target)
+  const offset = new Vector3(...preset.position).sub(target)
+  const angle = Math.atan2(offset.z, offset.x)
+  const radius = Math.hypot(offset.x, offset.z)
 
   if (immediate || motionPreference.matches || animationSettings.cameraTransitionMs <= 0) {
     cameraTransition = null
-    camera.position.copy(position)
+    orbit.angle = angle
+    orbit.radius = radius
+    orbit.height = offset.y
     lookAt.copy(target)
-    camera.lookAt(lookAt)
+    camera.zoom = preset.zoom
+    camera.updateProjectionMatrix()
+    applyOrbit()
     render()
   } else {
     cameraTransition = {
       elapsed: 0,
-      fromPosition: camera.position.clone(),
+      fromAngle: orbit.angle,
+      // Always advance clockwise, taking the long arc when necessary.
+      toAngle: orbit.angle + ((angle - orbit.angle) % fullTurn + fullTurn) % fullTurn,
+      fromRadius: orbit.radius,
+      toRadius: radius,
+      fromHeight: orbit.height,
+      toHeight: offset.y,
+      fromZoom: camera.zoom,
+      toZoom: preset.zoom,
       fromTarget: lookAt.clone(),
-      toPosition: position,
       toTarget: target,
     }
     startLoop()
@@ -148,17 +187,20 @@ function onVisibilityChange() {
   }
 }
 
+function disposeObjects(root) {
+  root?.traverse((object) => {
+    object.geometry?.dispose()
+    const materials = Array.isArray(object.material) ? object.material : [object.material]
+    materials.forEach((material) => material?.dispose())
+  })
+}
+
 function disposeScene() {
   stopLoop()
   resizeObserver?.disconnect()
   motionPreference?.removeEventListener('change', onMotionChange)
   document.removeEventListener('visibilitychange', onVisibilityChange)
-  // Dispose any textures introduced by a future model here as well.
-  scene?.traverse((object) => {
-    object.geometry?.dispose()
-    const materials = Array.isArray(object.material) ? object.material : [object.material]
-    materials.forEach((material) => material?.dispose())
-  })
+  disposeObjects(scene)
   renderer?.dispose()
   renderer?.domElement.remove()
   renderer = null
@@ -186,8 +228,25 @@ onMounted(() => {
     grid.material.opacity = gridSettings.opacity
     content.add(grid)
 
-    // Future model insertion point: load your model here, then content.add(model).
-    // Remove content.add(grid) above to replace the placeholder. Add lights if needed.
+    const keyLight = new DirectionalLight(0xffffff, 2)
+    keyLight.position.set(5, 8, 10)
+    scene.add(new AmbientLight(0xffffff, 1.2), keyLight)
+
+    new GLTFLoader().load(
+      appleModelUrl,
+      ({ scene: model }) => {
+        if (!renderer) {
+          disposeObjects(model)
+          return
+        }
+
+        model.rotateY(Math.PI)
+        content.add(model)
+        render()
+      },
+      undefined,
+      (error) => console.warn('Apple background model could not load:', error),
+    )
 
     motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
     setCamera(true)
@@ -211,6 +270,7 @@ onBeforeUnmount(disposeScene)
   <div
     ref="container"
     aria-hidden="true"
-    class="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#12130f]"
+    :class="activeSection === 'home' ? 'md:left-[60%]' : 'md:left-[210px]'"
+    class="pointer-events-none fixed top-26 right-0 bottom-0 left-0 z-0 overflow-hidden bg-[#12130f] transition-[left] duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] md:top-0"
   />
 </template>
