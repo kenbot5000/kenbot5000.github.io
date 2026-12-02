@@ -4,6 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import MainNavbar from '@/components/navbar/MainNavbar.vue'
 import ThreeBackground from '@/components/ThreeBackground.vue'
 import MainPortfolio from '@/pages/MainPortfolio.vue'
+import OtherWorks from '@/pages/OtherWorks.vue'
+import WorkArchive from '@/pages/WorkArchive.vue'
 import AboutMe from '@/pages/AboutMe.vue'
 import ContactMe from '@/pages/ContactMe.vue'
 import Home from '@/pages/Home.vue'
@@ -33,6 +35,8 @@ const slides = [
     title: "Portfolio",
     component: MainPortfolio,
   },
+  { id: 'other-works', title: 'Other Works', component: OtherWorks },
+  { id: 'archive', title: 'Archive', component: WorkArchive },
   { id: 'about', title: 'About Me', component: AboutMe },
   { id: 'contact', title: 'Contact Me', component: ContactMe },
 ]

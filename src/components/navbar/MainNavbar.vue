@@ -2,7 +2,14 @@
 import { computed } from 'vue'
 import NavItem from '@/components/navbar/NavItem.vue'
 const props = defineProps({ activeSection: { type: String, default: 'home' } })
-const navItems = ['home', 'portfolio', 'about', 'contact']
+const navItems = [
+  { id: 'home', label: 'home' },
+  { id: 'portfolio', label: 'portfolio' },
+  { id: 'other-works', label: 'other works' },
+  { id: 'archive', label: 'archive' },
+  { id: 'about', label: 'about' },
+  { id: 'contact', label: 'contact' },
+]
 
 const fontSize = computed(() => {
   if (props.activeSection === 'home') return 'text-xl md:text-5xl'
@@ -23,14 +30,14 @@ const fontSize = computed(() => {
     </span>
     <nav
       aria-label="Main navigation"
-      class="flex justify-center gap-2 font-jura md:flex-col md:gap-3"
+      class="grid grid-cols-3 gap-x-2 font-jura md:flex md:flex-col md:gap-3"
     >
       <NavItem
         v-for="item in navItems"
-        :key="item"
-        :text="item"
-        :link="item"
-        :active="activeSection === item"
+        :key="item.id"
+        :text="item.label"
+        :link="item.id"
+        :active="activeSection === item.id"
       />
     </nav>
   </header>
