@@ -83,7 +83,7 @@ export const archivedProjects = [
       'Built with Vue.js+Vuetify, with an Express.js and MongoDB backend. Primarily a solo project, this was done for my thesis in college.',
       'Features include a dynamic menu system, order management, and sales reporting. Also includes a QR scanner for order pickup verification.',
     ],
-    image: 'img/infiniscan.jpg',
+    image: `${import.meta.env.BASE_URL}img/infiniscan.jpg`,
     github: 'https://github.com/kenbot5000/infiniscan',
   },
   {
@@ -93,7 +93,7 @@ export const archivedProjects = [
       'A simple mockup website for a fictional Reddit clone as a demo of my frontend skills.',
       'Built with Vue and Vuetify.',
     ],
-    image: 'img/greenit.jpg',
+    image: `${import.meta.env.BASE_URL}img/greenit.jpg`,
     github: 'https://github.com/kenbot5000/reddit-clone',
   },
 ]

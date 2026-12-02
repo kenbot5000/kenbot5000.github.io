@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router'
 import MainNavbar from '@/components/navbar/MainNavbar.vue'
 import ThreeBackground from '@/components/ThreeBackground.vue'
 import MainPortfolio from '@/pages/MainPortfolio.vue'
-import OtherWorks from '@/pages/OtherWorks.vue'
 import WorkArchive from '@/pages/WorkArchive.vue'
 import AboutMe from '@/pages/AboutMe.vue'
 import ContactMe from '@/pages/ContactMe.vue'
@@ -13,17 +12,7 @@ import Home from '@/pages/Home.vue'
 const route = useRoute()
 const router = useRouter()
 const transitionName = ref('screen-down')
-const activeSection = computed(() => {
-  if (route.hash && slides.some(slide => `#${slide.id}` === route.hash)) {
-    return route.hash.slice(1)
-  }
-
-  if (route.name === 'home' || route.path === '/') {
-    return 'home'
-  }
-
-  return 'portfolio'
-})
+const activeSection = computed(() => route.name ?? 'home')
 const slides = [
   {
     id: 'home',
@@ -35,7 +24,6 @@ const slides = [
     title: "Portfolio",
     component: MainPortfolio,
   },
-  { id: 'other-works', title: 'Other Works', component: OtherWorks },
   { id: 'archive', title: 'Archive', component: WorkArchive },
   { id: 'about', title: 'About Me', component: AboutMe },
   { id: 'contact', title: 'Contact Me', component: ContactMe },
@@ -67,11 +55,7 @@ function switchScreen(step) {
   const next = slides[index + step]
   if (!next) return
   lockedUntil = performance.now() + 750
-  let tagString = `#${next.id}`;
-  if (next.id === 'home') {
-    tagString = ''
-  }
-  router.push({ name: 'home', hash: tagString })
+  router.push({ name: next.id })
 }
 
 function onWheel(event) {
@@ -198,14 +182,14 @@ onUnmounted(() => {
           </div>
           <RouterLink
             v-if="index < slides.length - 1"
-            :to="{ name: 'home', hash: `#${slides[index + 1].id}` }"
+            :to="{ name: slides[index + 1].id }"
             class="flex justify-center gap-3 self-center px-3 pt-6 font-jura text-[#b8baaf] hover:text-white"
           >
             {{ slides[index + 1].title }} <span aria-hidden="true">↓</span>
           </RouterLink>
           <RouterLink
             v-else
-            :to="{ name: 'home', hash: '#portfolio' }"
+            :to="{ name: 'portfolio' }"
             class="flex justify-center gap-3 self-center px-3 pt-6 font-jura text-[#b8baaf] hover:text-white"
           >
             Back to top <span aria-hidden="true">↑</span>

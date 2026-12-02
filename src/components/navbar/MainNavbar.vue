@@ -6,7 +6,6 @@ const props = defineProps({ activeSection: { type: String, default: 'home' } })
 const navItems = [
   { id: 'home', label: 'home' },
   { id: 'portfolio', label: 'portfolio' },
-  { id: 'other-works', label: 'other works' },
   { id: 'archive', label: 'archive' },
   { id: 'about', label: 'about' },
   { id: 'contact', label: 'contact' },
@@ -67,8 +66,6 @@ const fontSize = computed(() => {
         class="nav-link"
         :style="{
           '--link-index': index,
-          '--home-row': Math.floor(index / 3),
-          '--home-column': index % 3,
         }"
         :text="item.label"
         :link="item.id"
@@ -153,6 +150,11 @@ const fontSize = computed(() => {
   }
 }
 
+.nav-links--home {
+  grid-template-columns: repeat(var(--link-count), minmax(0, 1fr));
+  column-gap: 0;
+}
+
 @media (min-width: 64rem) and (orientation: landscape) {
   .navbar-brand {
     margin-bottom: 1.75rem;
@@ -175,8 +177,8 @@ const fontSize = computed(() => {
   }
 
   .nav-links--home {
-    --rows: 2;
-    --columns: 3;
+    --rows: 1;
+    --columns: var(--link-count);
   }
 
   .nav-link {
@@ -194,8 +196,8 @@ const fontSize = computed(() => {
   }
 
   .nav-links--home .nav-link {
-    --row: var(--home-row);
-    --column: var(--home-column);
+    --row: 0;
+    --column: var(--link-index);
   }
 }
 

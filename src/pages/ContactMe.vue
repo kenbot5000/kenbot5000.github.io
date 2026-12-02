@@ -1,90 +1,80 @@
 <script setup>
+import { onUnmounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import PortfolioIconCard from '@/components/PortfolioIconCard.vue'
 import EmailIcon from '@/components/icons/EmailIcon.vue'
-import LinkedInIcon from '@/components/icons/LinkedInIcon.vue'
-import UpworkIcon from '@/components/icons/UpworkIcon.vue'
+import { portfolioLinks } from '@/data/portfolioLinks.js'
+
+const email = 'rionnken@outlook.com'
+const route = useRoute()
+const toast = ref('')
+let toastTimeout
+
+function clearToast() {
+  clearTimeout(toastTimeout)
+  toast.value = ''
+}
+
+async function copyEmail() {
+  clearToast()
+  let message
+  try {
+    await navigator.clipboard.writeText(email)
+    message = 'Email address copied to clipboard.'
+  } catch {
+    message = 'Couldn’t copy the email address.'
+  }
+
+  if (route.name !== 'contact') return
+  clearTimeout(toastTimeout)
+  toast.value = message
+  toastTimeout = setTimeout(clearToast, 3000)
+}
+
+watch(() => route.name, clearToast)
+onUnmounted(clearToast)
 </script>
 
 <template>
-  <div
-    class="text-white w-full flex flex-col-reverse xl:flex-row gap-6 justify-around font-spacemono"
-  >
-    <div class="bg-[#21221D] mx-auto w-full md:mx-0 xl:w-3/6 p-4 self-center">
-      <p class="text-xl mb-2 font-bold">
-        Here's my contact form if you'd like to know more about me or my work!
-      </p>
-      <span>Or send me an email/contact me through various channels.</span>
-
-      <form
-        action="https://formspree.io/f/xyzbrwla"
-        method="POST"
+  <div>
+    <div class="flex flex-wrap justify-center gap-4">
+      <PortfolioIconCard
+        v-for="link in portfolioLinks"
+        :key="link.label"
+        :text="link.label"
+        :url="link.href"
       >
-        <label
-          for="contact-email"
-          class="block mt-4 mb-2"
-        > Your email: </label>
-        <input
-          id="contact-email"
-          type="email"
-          name="email"
-          class="bg-white block rounded-md w-full lg:w-1/2 h-8 mt-2 mb-4 text-black"
-        >
-        <label
-          for="contact-message"
-          class="block mb-2"
-        > Your message: </label>
-        <textarea
-          id="contact-message"
-          name="message"
-          class="bg-white block rounded-md w-full lg:w-1/2 h-30 mt-2 text-black"
+        <component
+          :is="link.icon"
+          width="50px"
+          height="50px"
+          fill="currentColor"
+          aria-hidden="true"
         />
-        <!-- your other form fields go here -->
-        <button
-          type="submit"
-          class="mt-6 rounded-md bg-stone-300 py-2 px-8 text-stone-800 hover:bg-stone-400 hover:cursor-pointer font-bold border-2 border-stone-700"
+      </PortfolioIconCard>
+      <PortfolioIconCard
+        :text="email"
+        :aria-label="`Copy email address: ${email}`"
+        @click="copyEmail"
+      >
+        <span class="grid size-[50px] place-items-center">
+          <EmailIcon class="size-[50px]" aria-hidden="true" />
+        </span>
+      </PortfolioIconCard>
+    </div>
+
+    <Teleport to="body">
+      <div
+        role="status"
+        class="pointer-events-none fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-50 flex justify-center"
+      >
+        <p
+          v-if="toast"
+          class="rounded-md border border-white/30 bg-[#21221D] px-4 py-3 text-center font-quantico text-white shadow-lg"
         >
-          Send!
-        </button>
-      </form>
-    </div>
-    <div class="bg-[#21221D] w-full xl:w-2/6 p-4 self-center">
-      <div>
-        <div class="flex justify-start">
-          <EmailIcon />
-          <a href="mailto:rionnken@outlook.com">
-            <span
-              class="text-lg sm:text-2xl break-all ml-2 align-top font-quantico shrink underline"
-            >
-              rionnken@outlook.com
-            </span>
-          </a>
-        </div>
-        <div class="flex justify-start">
-          <LinkedInIcon />
-          <a
-            href="https://www.linkedin.com/in/rionn-kenshin-pineda-85309314b"
-            target="_blank"
-          >
-            <span
-              class="text-lg sm:text-2xl break-all ml-2 align-top font-quantico shrink underline"
-            >
-              LinkedIn
-            </span>
-          </a>
-        </div>
-        <div class="flex justify-start">
-          <UpworkIcon />
-          <a
-            href="https://www.upwork.com/freelancers/~01db45c1400f6b2f37"
-            target="_blank"
-          >
-            <span
-              class="text-lg sm:text-2xl break-all ml-2 align-top font-quantico shrink underline"
-            >
-              Upwork
-            </span>
-          </a>
-        </div>
+          {{ toast }}
+        </p>
       </div>
-    </div>
+    </Teleport>
   </div>
 </template>

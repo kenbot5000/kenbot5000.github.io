@@ -1,18 +1,23 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Home from '@/pages/Home.vue'
+import { sectionIds } from './sections.js'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', name: 'home', component: Home },
-    { path: '/other-works', name: 'other-works', redirect: { name: 'home', hash: '#other-works' } },
-    { path: '/archive', name: 'archive', redirect: { name: 'home', hash: '#archive' } },
-    { path: '/about', name: 'about', redirect: { name: 'home', hash: '#about' } },
-    { path: '/contact', name: 'contact', redirect: { name: 'home', hash: '#contact' } },
+    ...sectionIds.map(id => ({ path: `/${id}/`, name: id, component: Home })),
   ],
   scrollBehavior() {
     return false
   },
+})
+
+router.beforeEach(to => {
+  const section = to.hash.slice(1)
+  if (to.name === 'home' && (section === 'home' || sectionIds.includes(section))) {
+    return { name: section, query: to.query, replace: true }
+  }
 })
 
 export default router

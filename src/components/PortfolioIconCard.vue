@@ -1,25 +1,21 @@
-<template>
-  <a
-    :href="url"
-    target="_blank"
-    class="group"
-  >
-    <div class="bg-[#12130F] rounded-md border-white border-4 min-w-20 min-h-20 aspect-square flex flex-col justify-center text-center p-2 md:p-4">
-      <slot />
-      <span class="font-quantico mt-2 inline-block group-hover:scale-120 transition duration-300 ease-in-out">{{ text }}</span>
-    </div>
-  </a>
-</template>
-
 <script setup>
 defineProps({
-  text: {
-    type: String,
-    required: true
-  },
-  url: {
-    type: String,
-    default: '#'
-  },
+  text: { type: String, required: true },
+  url: { type: String, default: undefined },
 })
 </script>
+
+<template>
+  <component
+    :is="url ? 'a' : 'button'"
+    :href="url"
+    :target="url ? '_blank' : undefined"
+    :rel="url ? 'noopener noreferrer' : undefined"
+    :type="url ? undefined : 'button'"
+    :class="url ? 'w-36' : 'w-44 text-sm'"
+    class="flex h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-4 border-white bg-[#12130F] px-2 text-center font-quantico text-white hover:bg-[#21221D] focus-visible:outline-2 focus-visible:outline-offset-4"
+  >
+    <slot />
+    <span class="whitespace-nowrap">{{ text }}</span>
+  </component>
+</template>
