@@ -2,11 +2,7 @@
 import { ref } from 'vue'
 
 import DisplayCard from '@/components/DisplayCard.vue'
-import PortfolioIconCard from '@/components/PortfolioIconCard.vue'
 import GithubIcon from '@/components/icons/GithubIcon.vue'
-import UpworkIcon from '@/components/icons/UpworkIcon.vue'
-import ResumeIcon from '@/components/icons/ResumeIcon.vue'
-import LinkedInIcon from '@/components/icons/LinkedInIcon.vue'
 
 import { text } from '@/data/text.js'
 
@@ -21,52 +17,6 @@ let openDisplay = (id) => {
 
 <template>
   <div class="flex flex-col">
-    <div class="w-full xl:w-1/2 grid grid-cols-4 mx-auto text-white gap-x-4 px-7 mb-7">
-      <PortfolioIconCard
-        text="Github"
-        url="https://github.com/kenbot5000/"
-      >
-        <GithubIcon
-          width="50px"
-          height="50px"
-          fill="#FFFFFF"
-          class="mx-auto aspect-square"
-        />
-      </PortfolioIconCard>
-      <PortfolioIconCard
-        text="Resume"
-        url="/file/pineda_resume.pdf"
-      >
-        <ResumeIcon
-          width="50px"
-          height="50px"
-          fill="#FFFFFF"
-          class="mx-auto aspect-square"
-        />
-      </PortfolioIconCard>
-      <PortfolioIconCard
-        text="Upwork"
-        url="https://www.upwork.com/freelancers/~01db45c1400f6b2f37"
-      >
-        <UpworkIcon
-          width="50px"
-          height="50px"
-          fill="#FFFFFF"
-          class="mx-auto aspect-square"
-        />
-      </PortfolioIconCard>
-      <PortfolioIconCard
-        text="LinkedIn"
-        url="https://www.linkedin.com/in/rionn-kenshin-pineda-85309314b"
-      >
-        <LinkedInIcon
-          width="50px"
-          height="50px"
-          fill="#FFFFFF"
-          class="mx-auto aspect-square"
-        />
-      </PortfolioIconCard>
-    </div>
     <div
       class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 items-center mx-auto my-auto px-0 md:px-6 gap-x-4 gap-y-4"
     >

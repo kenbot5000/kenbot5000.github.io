@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import NavItem from '@/components/navbar/NavItem.vue'
+import PortfolioLinks from '@/components/navbar/PortfolioLinks.vue'
 const props = defineProps({ activeSection: { type: String, default: 'home' } })
 const navItems = [
   { id: 'home', label: 'home' },
@@ -19,9 +20,10 @@ const fontSize = computed(() => {
 
 <template>
   <header
-    :class="activeSection === 'home' ? 'navbar--home md:w-[60%]' : 'md:w-[210px]'"
-    class="transition-[width] duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none fixed inset-x-0 top-0 z-20 flex h-[var(--mobile-header-height,6.5rem)] w-full flex-col justify-center border-b border-[#80808024] bg-[#12130f] px-4 py-2 md:inset-y-0 md:right-auto md:left-0 md:h-auto md:border-r-2 md:border-b-0 md:border-r-[#80808012] md:p-6"
+    :class="activeSection === 'home' ? 'navbar--home md:w-[calc(60%-var(--portfolio-rail-width))]' : 'md:w-[210px]'"
+    class="transition-[width] duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none fixed inset-x-0 top-0 z-20 flex h-[var(--mobile-header-height,6.5rem)] w-full flex-col justify-center border-b border-[#80808024] bg-[#12130f] px-4 py-2 md:inset-y-0 md:right-auto md:left-[var(--portfolio-rail-width)] md:h-auto md:border-r-2 md:border-b-0 md:border-r-[#80808012] md:p-6"
   >
+    <PortfolioLinks />
     <span
       class="navbar-brand text-left font-quantico"
       :class="fontSize"

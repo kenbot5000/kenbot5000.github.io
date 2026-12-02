@@ -168,7 +168,7 @@ onUnmounted(() => {
     <main
       id="main-content"
       class="relative mt-[var(--mobile-header-height)] h-[calc(100dvh-var(--mobile-header-height))] min-w-0 overflow-hidden transition-[margin-left] duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] md:mt-0 md:h-dvh"
-      :class="activeSection === 'home' ? 'md:ml-[60%]' : 'md:ml-[210px]'"
+      :class="activeSection === 'home' ? 'md:ml-[60%]' : 'md:ml-[calc(210px+var(--portfolio-rail-width))]'"
       tabindex="-1"
     >
       <Transition
@@ -220,16 +220,17 @@ onUnmounted(() => {
 @property --mobile-header-height {
   syntax: '<length>';
   inherits: true;
-  initial-value: 104px;
+  initial-value: 140px;
 }
 
 .site-shell {
-  --mobile-header-height: 6.5rem;
+  --portfolio-rail-width: 3rem;
+  --mobile-header-height: 8.75rem;
   transition: --mobile-header-height 220ms ease-in-out 220ms;
 }
 
 .site-shell--home {
-  --mobile-header-height: 10.5rem;
+  --mobile-header-height: 12.75rem;
   transition-delay: 650ms;
 }
 

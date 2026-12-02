@@ -270,7 +270,7 @@ onBeforeUnmount(disposeScene)
   <div
     ref="container"
     aria-hidden="true"
-    :class="activeSection === 'home' ? 'md:left-[60%]' : 'md:left-[210px]'"
+    :class="activeSection === 'home' ? 'md:left-[60%]' : 'md:left-[calc(210px+var(--portfolio-rail-width))]'"
     class="pointer-events-none fixed top-[var(--mobile-header-height,6.5rem)] right-0 bottom-0 left-0 z-0 overflow-hidden bg-[#12130f] transition-[left] duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] md:top-0"
   />
 </template>
