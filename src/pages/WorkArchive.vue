@@ -1,5 +1,8 @@
+<script setup>
+import ProjectCards from '@/components/ProjectCards.vue'
+import { archivedProjects } from '@/data/text.js'
+</script>
+
 <template>
-  <div>
-    <!-- Add older work here. -->
-  </div>
+  <ProjectCards :projects="archivedProjects" />
 </template>

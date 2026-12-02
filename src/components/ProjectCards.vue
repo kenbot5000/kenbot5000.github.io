@@ -1,0 +1,132 @@
+<script setup>
+import { ref } from 'vue'
+
+import DisplayCard from '@/components/DisplayCard.vue'
+import GithubIcon from '@/components/icons/GithubIcon.vue'
+
+defineProps({
+  projects: { type: Array, required: true },
+})
+
+const displayOpen = ref(false)
+const currentDisplay = ref(null)
+
+function openDisplay(project) {
+  displayOpen.value = true
+  currentDisplay.value = project
+}
+</script>
+
+<template>
+  <div class="flex flex-col">
+    <div
+      class="flex flex-wrap items-center justify-center gap-4 md:px-6"
+    >
+      <DisplayCard
+        v-for="val in projects"
+        :id="val.id"
+        :key="val.id"
+        class="min-w-0 basis-full sm:basis-[calc((100%-1rem)/2)] xl:basis-[calc((100%-2rem)/3)]"
+        :title="val.title"
+        :url="val.url"
+        :image="val.image"
+        @open-display="openDisplay(val)"
+      />
+
+      <Teleport to="body">
+        <!-- Background -->
+        <Transition
+          enter-active-class="transition-opacity duration-300 ease-[ease]"
+          leave-active-class="transition-opacity duration-300 ease-[ease]"
+          enter-from-class="opacity-0"
+          leave-to-class="opacity-0"
+        >
+          <div
+            v-if="displayOpen"
+            data-screen-overlay
+            class="fixed z-40 bg-stone-800/50 w-screen h-screen top-0 left-0"
+            @click="displayOpen = false"
+          />
+        </Transition>
+        <!-- Dialog -->
+        <Transition
+          enter-active-class="transition-opacity duration-300 ease-[ease]"
+          leave-active-class="transition-opacity duration-300 ease-[ease]"
+          enter-from-class="opacity-0"
+          leave-to-class="opacity-0"
+        >
+          <div
+            v-if="displayOpen"
+            data-screen-overlay
+            class="fixed z-50 top-1/2 left-1/2 -translate-1/2 bg-stone-800 w-full md:w-1/2 rounded-md p-4 text-white font-jura max-h-[90vh] overflow-y-auto"
+            :class="displayOpen ? 'opacity-100' : 'opacity-0'"
+          >
+            <div class="w-full flex justify-end mb-2">
+              <a
+                href="javascript:;"
+                class="text-white text-2xl hover:cursor-pointer font-black"
+                @click="displayOpen = false"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="2"
+                  stroke="currentColor"
+                  class="size-6"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M6 18 18 6M6 6l12 12"
+                  />
+                </svg>
+              </a>
+            </div>
+            <img
+              :src="currentDisplay.image"
+              alt=""
+              class="mb-4 rounded-md mx-auto"
+            >
+            <div class="px-5">
+              <h2 class="text-3xl font-bold mb-4 hover:underline">
+                {{ currentDisplay.title }}
+              </h2>
+              <p
+                v-for="(line, index) in currentDisplay.description"
+                :key="index"
+                class="mb-3 text-justify"
+              >
+                {{ line }}
+              </p>
+              <a
+                v-if="currentDisplay.url"
+                :href="currentDisplay.url"
+                target="_blank"
+                class="my-4"
+              >
+                <button
+                  class="rounded-md bg-stone-300 py-2 px-4 text-stone-800 hover:bg-stone-400 hover:cursor-pointer font-bold border-2 border-stone-700"
+                >
+                  Open Site
+                </button>
+              </a>
+              <a
+                v-if="currentDisplay.github"
+                :href="currentDisplay.github"
+                target="_blank"
+                class="my-4"
+              >
+                <button
+                  class="rounded-md bg-stone-300 py-2 px-4 text-stone-800 hover:bg-stone-400 hover:cursor-pointer font-bold border-2 border-stone-700"
+                >
+                  <div class="inline-flex"><GithubIcon class="mr-2" /> Github</div>
+                </button>
+              </a>
+            </div>
+          </div>
+        </Transition>
+      </Teleport>
+    </div>
+  </div>
+</template>

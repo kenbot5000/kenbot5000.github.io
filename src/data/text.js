@@ -1,4 +1,4 @@
-export const text = [
+export const portfolioProjects = [
   {
     id: 'winona',
     title: 'ByWinona',
@@ -10,6 +10,9 @@ export const text = [
     url: 'https://bywinona.com',
     image: 'img/winona_home.jpg',
   },
+]
+
+export const archivedProjects = [
   {
     id: 'infiniscan',
     title: 'Infiniscan',
