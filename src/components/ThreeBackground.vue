@@ -221,6 +221,7 @@ onMounted(() => {
   try {
     renderer = new WebGLRenderer({ antialias: true, powerPreference: 'low-power' })
     renderer.domElement.className = 'block h-full w-full'
+    renderer.domElement.setAttribute('aria-hidden', 'true')
     container.value.appendChild(renderer.domElement)
     scene = new Scene()
     scene.background = new Color(sceneSettings.background)
@@ -281,8 +282,21 @@ onBeforeUnmount(disposeScene)
 <template>
   <div
     ref="container"
-    aria-hidden="true"
     :class="activeSection === 'home' ? 'sidebar:left-[60%]' : 'sidebar:left-[calc(210px+var(--portfolio-rail-width))]'"
     class="pointer-events-none fixed top-[var(--mobile-header-height,6.5rem)] right-0 bottom-0 left-0 z-0 overflow-hidden bg-[#12130f] transition-[left] duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] sidebar:top-0"
-  />
+  >
+    <Transition
+      enter-active-class="transition-opacity duration-300 ease-out motion-reduce:transition-none"
+      leave-active-class="transition-opacity duration-300 ease-in motion-reduce:transition-none"
+      enter-from-class="opacity-0"
+      leave-to-class="opacity-0"
+    >
+      <span
+        v-if="activeSection === 'home'"
+        class="absolute top-2 right-2 z-10 max-w-[calc(100%-1rem)] border border-white/15 bg-[#12130f] px-2 py-1 text-right font-jura text-xs leading-tight text-[#b8baaf]"
+      >
+        Background model lovingly crafted by me in Blender, powered by Three.js
+      </span>
+    </Transition>
+  </div>
 </template>
