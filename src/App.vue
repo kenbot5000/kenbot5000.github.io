@@ -160,13 +160,14 @@ onUnmounted(() => {
     href="#main-content"
   >Skip to content</a>
   <div
-    class="relative isolate"
+    class="site-shell relative isolate"
+    :class="{ 'site-shell--home': activeSection === 'home' }"
   >
     <ThreeBackground :active-section="activeSection" />
     <MainNavbar :active-section="activeSection" />
     <main
       id="main-content"
-      class="relative mt-26 h-[calc(100dvh-104px)] min-w-0 overflow-hidden transition-[margin-left] duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] md:mt-0 md:h-dvh"
+      class="relative mt-[var(--mobile-header-height)] h-[calc(100dvh-var(--mobile-header-height))] min-w-0 overflow-hidden transition-[margin-left] duration-650 ease-[cubic-bezier(0.65,0,0.35,1)] md:mt-0 md:h-dvh"
       :class="activeSection === 'home' ? 'md:ml-[60%]' : 'md:ml-[210px]'"
       tabindex="-1"
     >
@@ -186,13 +187,13 @@ onUnmounted(() => {
           :aria-labelledby="`${slide.id}-heading`"
         >
           <div class="m-auto w-full max-w-[1440px] shrink-0">
-            <component
-              :is="index === 0 ? 'h1' : 'h2'"
+            <h2
+              v-if="slide.title"
               :id="`${slide.id}-heading`"
               class="mx-auto mb-8 max-w-[1000px] text-center font-spacemono text-[clamp(1.5rem,2.5vw,2.5rem)] leading-[1.4]"
             >
               {{ slide.title }}
-            </component>
+            </h2>
             <component :is="slide.component" />
           </div>
           <RouterLink
@@ -214,3 +215,27 @@ onUnmounted(() => {
     </main>
   </div>
 </template>
+
+<style scoped>
+@property --mobile-header-height {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 104px;
+}
+
+.site-shell {
+  --mobile-header-height: 6.5rem;
+  transition: --mobile-header-height 220ms ease-in-out 220ms;
+}
+
+.site-shell--home {
+  --mobile-header-height: 10.5rem;
+  transition-delay: 650ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-shell {
+    transition: none;
+  }
+}
+</style>
