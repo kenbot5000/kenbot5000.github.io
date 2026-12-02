@@ -30,7 +30,7 @@ function openDisplay(project) {
 <template>
   <div class="flex flex-col">
     <div
-      class="flex flex-wrap items-center justify-center gap-4 md:px-6"
+      class="flex flex-wrap justify-center gap-4 md:px-6"
     >
       <DisplayCard
         v-for="val in projects"
@@ -93,7 +93,7 @@ function openDisplay(project) {
               </a>
             </div>
             <img
-              v-if="!currentDisplay.gallery?.length"
+              v-if="currentDisplay.image && !currentDisplay.gallery?.length"
               :src="currentDisplay.image"
               alt=""
               class="mb-4 rounded-md mx-auto"

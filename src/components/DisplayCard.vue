@@ -1,28 +1,23 @@
 <template>
   <a
     href="javascript:;"
-    class="group font-jura"
+    class="group flex flex-col border-2 border-white bg-[#21221D] font-jura"
     @click="$emit('open-display', id)"
   >
-    <div
-      class="
-      bg-[#21221D]
-      my-auto
-      border-white
-      border-2
-      flex
-      flex-col
-    "
+    <img
+      v-if="image"
+      :src="image"
+      alt=""
+      class="aspect-video w-full object-cover object-top"
     >
-      <img
-        :src="image"
-        class="object-cover"
-      >
-      <div class="text-center py-2">
-        <div class="inline-block text-white text-lg font-bold p-2 transition duration-300 ease-in-out group-hover:scale-120">
-          {{ title }}
-        </div>
-      </div>
+    <div
+      v-else
+      class="aspect-video w-full"
+    />
+    <div class="grid min-h-18 flex-1 place-items-center px-3 py-2 text-center">
+      <span class="text-lg font-bold text-white transition duration-300 ease-in-out group-hover:scale-105">
+        {{ title }}
+      </span>
     </div>
   </a>
 </template>
