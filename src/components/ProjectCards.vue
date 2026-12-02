@@ -84,14 +84,26 @@ function openDisplay(project) {
               </a>
             </div>
             <img
+              v-if="!currentDisplay.gallery?.length"
               :src="currentDisplay.image"
               alt=""
               class="mb-4 rounded-md mx-auto"
             >
             <div class="px-5">
-              <h2 class="text-3xl font-bold mb-4 hover:underline">
-                {{ currentDisplay.title }}
-              </h2>
+              <div class="mb-4 flex flex-wrap items-center gap-3">
+                <h2 class="text-3xl font-bold hover:underline">
+                  {{ currentDisplay.title }}
+                </h2>
+                <a
+                  v-if="currentDisplay.url"
+                  :href="currentDisplay.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="rounded-md border-2 border-stone-700 bg-stone-300 px-4 py-2 font-bold text-stone-800 hover:bg-stone-400"
+                >
+                  Open Site
+                </a>
+              </div>
               <p
                 v-for="(line, index) in currentDisplay.description"
                 :key="index"
@@ -99,18 +111,25 @@ function openDisplay(project) {
               >
                 {{ line }}
               </p>
-              <a
-                v-if="currentDisplay.url"
-                :href="currentDisplay.url"
-                target="_blank"
-                class="my-4"
+              <div
+                v-if="currentDisplay.gallery?.length"
+                class="my-6 space-y-6"
               >
-                <button
-                  class="rounded-md bg-stone-300 py-2 px-4 text-stone-800 hover:bg-stone-400 hover:cursor-pointer font-bold border-2 border-stone-700"
+                <figure
+                  v-for="screenshot in currentDisplay.gallery"
+                  :key="screenshot.image"
                 >
-                  Open Site
-                </button>
-              </a>
+                  <img
+                    :src="screenshot.image"
+                    :alt="screenshot.alt"
+                    class="w-full rounded-md"
+                    loading="lazy"
+                  >
+                  <figcaption class="mt-2">
+                    {{ screenshot.caption }}
+                  </figcaption>
+                </figure>
+              </div>
               <a
                 v-if="currentDisplay.github"
                 :href="currentDisplay.github"

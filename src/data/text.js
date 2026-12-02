@@ -1,14 +1,36 @@
+const byWinonaImages = `${import.meta.env.BASE_URL}img/bywinona/`
+
 export const portfolioProjects = [
   {
     id: 'winona',
     title: 'ByWinona',
     description: [
-      'A medical website from ByWinona, providing pharmaceutical services for women.',
-      "Built with Vue.js and Tailwind CSS, built for responsiveness. This is by far the biggest project I've worked on to date, involving multiple team members including designers, backend developers, and QA testers. Spans multiple subprojects for various aspects of the service, including member portals and employee dashboards.",
-      'Most of what I worked on were the patient, doctor, and customer support dashboards, all utilizing Vue.js. Features of note were the patient onboarding form, prescription management, as well as chats between patients, doctors, and customer support representatives.',
+      'Frontend engineer for a production telehealth platform serving the U.S. market. Built and maintained patient onboarding, account and treatment experiences, internal dashboards, chat features, and the marketing site while contributing to frontend architecture, API integrations, code review, and releases.',
     ],
     url: 'https://bywinona.com',
-    image: 'img/winona_home.jpg',
+    image: `${byWinonaImages}dashboard.png`,
+    gallery: [
+      {
+        image: `${byWinonaImages}marketing.png`,
+        alt: 'ByWinona marketing homepage',
+        caption: "ByWinona — The telehealth platform I've worked on since 2020, primarily developing its patient-facing applications and internal tools.",
+      },
+      {
+        image: `${byWinonaImages}onboarding.png`,
+        alt: 'Winona onboarding form with symptom options',
+        caption: 'Patient Onboarding: Re-architected hardcoded onboarding flows into reusable, API-driven Vue components. Screenshot uses test data.',
+      },
+      {
+        image: `${byWinonaImages}dashboard.png`,
+        alt: 'Winona patient dashboard showing a treatment timeline',
+        caption: 'Patient Dashboard — Built and maintained the patient portal, including treatment tracking, messaging, account features, and ongoing care.',
+      },
+      {
+        image: `${byWinonaImages}messaging.png`,
+        alt: 'Winona patient messaging screen with a test conversation',
+        caption: 'Patient Messaging — Built separate chat experiences connecting patients with physicians and the patient care team.',
+      },
+    ],
   },
 ]
 
